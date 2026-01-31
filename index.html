@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>减重20斤打卡计划</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f5f5f5; min-height: 100vh; }
+        .container { max-width: 480px; margin: 0 auto; padding: 20px; }
+        
+        /* Header */
+        .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px; border-radius: 16px; margin-bottom: 20px; }
+        .header h1 { font-size: 24px; margin-bottom: 10px; }
+        .stats-row { display: flex; justify-content: space-between; margin-top: 15px; }
+        .stat-item { text-align: center; }
+        .stat-value { font-size: 24px; font-weight: bold; }
+        .stat-label { font-size: 12px; opacity: 0.8; }
+        
+        /* Cards */
+        .card { background: white; border-radius: 12px; padding: 16px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .card-title { font-size: 16px; font-weight: bold; margin-bottom: 12px; color: #333; display: flex; justify-content: space-between; align-items: center; }
+        .card-title span { font-size: 12px; color: #999; font-weight: normal; }
+        
+        /* Progress Bar */
+        .progress-bar { height: 8px; background: #e0e0e0; border-radius: 4px; overflow: hidden; margin: 10px 0; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, #667eea, #764ba2); transition: width 0.3s; }
+        
+        /* Week Grid */
+        .week-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 10px; }
+        .day-cell { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-size: 11px; border-radius: 6px; background: #f5f5f5; color: #999; }
+        .day-cell.done { background: #4CAF50; color: white; }
+        .day-cell.today { border: 2px solid #667eea; }
+        
+        /* Meal List */
+        .meal-item { display: flex; align-items: center; padding: 10px 0; border-bottom: 1px solid #f0f0f0; }
+        .meal-item:last-child { border-bottom: none; }
+        .meal-icon { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-right: 12px; font-size: 18px; }
+        .meal-icon.breakfast { background: #FFF3E0; }
+        .meal-icon.lunch { background: #E8F5E9; }
+        .meal-icon.snack { background: #FCE4EC; }
+        .meal-icon.dinner { background: #E3F2FD; }
+        .meal-icon.post { background: #F3E5F5; }
+        .meal-info { flex: 1; }
+        .meal-name { font-size: 14px; color: #333; }
+        .meal-cal { font-size: 12px; color: #999; }
+        .checkbox { width: 24px; height: 24px; border: 2px solid #ddd; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+        .checkbox.checked { background: #4CAF50; border-color: #4CAF50; color: white; }
+        .checkbox.checked::after { content: "✓"; font-size: 14px; }
+        
+        /* Weight Input */
+        .weight-input-group { display: flex; gap: 10px; align-items: center; }
+        .weight-input { flex: 1; padding: 12px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 18px; text-align: center; }
+        .weight-unit { color: #999; font-size: 14px; }
+        .btn { padding: 12px 24px; border: none; border-radius: 8px; font-size: 14px; cursor: pointer; transition: all 0.2s; }
+        .btn-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+        .btn-primary:active { transform: scale(0.98); }
+        
+        /* Action Buttons */
+        .actions { display: flex; gap: 10px; margin-top: 15px; }
+        .action-btn { flex: 1; padding: 12px; border: none; border-radius: 8px; font-size: 14px; cursor: pointer; background: #f5f5f5; color: #333; }
+        .action-btn.active { background: #667eea; color: white; }
+        
+        /* Week Selector */
+        .week-selector { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .week-nav { width: 32px; height: 32px; border: none; background: #f5f5f5; border-radius: 50%; cursor: pointer; font-size: 18px; }
+        .week-nav:active { background: #e0e0e0; }
+        .week-title { font-size: 16px; font-weight: bold; color: #333; }
+        
+        /* Training Plan */
+        .training-item { display: flex; align-items: center; padding: 12px; background: #f9f9f9; border-radius: 8px; margin-bottom: 8px; }
+        .training-item:last-child { margin-bottom: 0; }
+        .training-day { width: 28px; height: 28px; background: #667eea; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; margin-right: 12px; }
+        .training-content { flex: 1; }
+        .training-name { font-size: 14px; color: #333; margin-bottom: 2px; }
+        .training-desc { font-size: 12px; color: #999; }
+        .training-check { width: 24px; height: 24px; border: 2px solid #ddd; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .training-check.checked { background: #4CAF50; border-color: #4CAF50; }
+        .training-check.checked::after { content: "✓"; color: white; font-size: 14px; }
+        
+        /* History */
+        .history-list { max-height: 200px; overflow-y: auto; }
+        .history-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f0f0f0; font-size: 13px; }
+        .history-date { color: #999; }
+        .history-weight { font-weight: bold; color: #333; }
+        
+        /* Tab Bar */
+        .tab-bar { position: fixed; bottom: 0; left: 0; right: 0; background: white; display: flex; padding: 10px 0; box-shadow: 0 -2px 10px rgba(0,0,0,0.05); }
+        .tab-item { flex: 1; text-align: center; cursor: pointer; padding: 5px; }
+        .tab-item.active { color: #667eea; }
+        .tab-icon { font-size: 20px; margin-bottom: 2px; }
+        .tab-label { font-size: 11px; color: #999; }
+        .tab-item.active .tab-label { color: #667eea; }
+        .tab-content { padding-bottom: 70px; }
+        
+        /* Toast */
+        .toast { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(0,0,0,0.8); color: white; padding: 12px 24px; border-radius: 8px; font-size: 14px; z-index: 1000; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+        .toast.show { opacity: 1; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🎯 减重20斤计划</h1>
+            <div class="stats-row">
+                <div class="stat-item">
+                    <div class="stat-value" id="currentWeight">70.0</div>
+                    <div class="stat-label">当前(kg)</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="targetWeight">60.0</div>
+                    <div class="stat-label">目标(kg)</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="daysLeft">84</div>
+                    <div class="stat-label">剩余(天)</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="progressPercent">0%</div>
+                    <div class="stat-label">进度</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Tab Contents -->
+        <div id="tab-train" class="tab-content">
+            <!-- Week Progress -->
+            <div class="card">
+                <div class="card-title">本周进度 <span id="weekProgress">0/7</span></div>
+                <div class="week-grid" id="weekGrid"></div>
+            </div>
+            
+            <!-- Week Selector -->
+            <div class="week-selector">
+                <button class="week-nav" onclick="changeWeek(-1)">‹</button>
+                <div class="week-title" id="weekTitle">第1周</div>
+                <button class="week-nav" onclick="changeWeek(1)">›</button>
+            </div>
+            
+            <!-- Training Plan -->
+            <div class="card">
+                <div class="card-title">今日训练 <span id="todayDate"></span></div>
+                <div id="trainingList"></div>
+            </div>
+        </div>
+        
+        <div id="tab-meal" class="tab-content" style="display:none;">
+            <!-- Calories Summary -->
+            <div class="card">
+                <div class="card-title">今日摄入 <span id="todayCalories">0/1800</span> kcal</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="caloriesProgress" style="width: 0%"></div>
+                </div>
+                <div class="stats-row">
+                    <div class="stat-item">
+                        <div class="stat-value" id="proteinIntake">0</div>
+                        <div class="stat-label">蛋白质(g)</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="carbsIntake">0</div>
+                        <div class="stat-label">碳水(g)</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="mealsDone">0/5</div>
+                        <div class="stat-label">餐次完成</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Meal Checklist -->
+            <div class="card">
+                <div class="card-title">今日饮食</div>
+                <div id="mealList"></div>
+            </div>
+        </div>
+        
+        <div id="tab-weight" class="tab-content" style="display:none;">
+            <!-- Weight Input -->
+            <div class="card">
+                <div class="card-title">记录体重</div>
+                <div class="weight-input-group">
+                    <input type="number" class="weight-input" id="weightInput" placeholder="70.0" step="0.1">
+                    <span class="weight-unit">kg</span>
+                    <button class="btn btn-primary" onclick="saveWeight()">保存</button>
+                </div>
+            </div>
+            
+            <!-- Weight History -->
+            <div class="card">
+                <div class="card-title">体重记录</div>
+                <div class="history-list" id="weightHistory"></div>
+            </div>
+        </div>
+        
+        <div id="tab-stats" class="tab-content" style="display:none;">
+            <!-- Stats -->
+            <div class="card">
+                <div class="card-title">统计概览</div>
+                <div class="stats-row">
+                    <div class="stat-item">
+                        <div class="stat-value" id="totalTrainDays">0</div>
+                        <div class="stat-label">训练天数</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="totalMealsDone">0</div>
+                        <div class="stat-label">餐饮打卡</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="avgWeight">-</div>
+                        <div class="stat-label">平均体重</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Weekly Stats -->
+            <div class="card">
+                <div class="card-title">本周数据</div>
+                <div class="stats-row">
+                    <div class="stat-item">
+                        <div class="stat-value" id="weekTrainRate">0%</div>
+                        <div class="stat-label">训练完成率</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="weekMealRate">0%</div>
+                        <div class="stat-label">餐饮执行率</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Tab Bar -->
+    <div class="tab-bar">
+        <div class="tab-item active" onclick="switchTab('train')">
+            <div class="tab-icon">🏃</div>
+            <div class="tab-label">训练</div>
+        </div>
+        <div class="tab-item" onclick="switchTab('meal')">
+            <div class="tab-icon">🍽️</div>
+            <div class="tab-label">饮食</div>
+        </div>
+        <div class="tab-item" onclick="switchTab('weight')">
+            <div class="tab-icon">📊</div>
+            <div class="tab-label">体重</div>
+        </div>
+        <div class="tab-item" onclick="switchTab('stats')">
+            <div class="tab-icon">📈</div>
+            <div class="tab-label">统计</div>
+        </div>
+    </div>
+    
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+    
+    <script>
+        // Data Storage
+        let data = {
+            startWeight: 70,
+            targetWeight: 60,
+            startDate: new Date().toISOString().split('T')[0],
+            currentWeek: 0,
+            todayIndex: 0,
+            weightHistory: [],
+            trainCheckins: {}, // { "2024-01-01": { day1: true, day2: false } }
+            mealCheckins: {}   // { "2024-01-01": [true, true, false, true, true] }
+        };
+        
+        // Training Plans (8 weeks)
+        const trainingPlans = [
+            // Week 1
+            [
+                { name: "爬楼机", desc: "爬4min+快走1min × 5组", duration: "25min" },
+                { name: "力量训练", desc: "上肢（卧推+划船）", duration: "40min" },
+                { name: "爬楼机", desc: "爬4min+快走1min × 6组", duration: "30min" },
+                { name: "休息", desc: "恢复为主", duration: "-" },
+                { name: "爬楼机", desc: "爬5min+快走1min × 5组", duration: "30min" },
+                { name: "力量训练", desc: "下肢（深蹲+硬拉）", duration: "45min" },
+                { name: "休息", desc: "完全恢复", duration: "-" }
+            ],
+            // Week 2
+            [
+                { name: "爬楼机", desc: "爬5min+快走1min × 5组", duration: "30min" },
+                { name: "力量训练", desc: "核心+有氧", duration: "35min" },
+                { name: "爬楼机", desc: "爬5min+快走1min × 6组", duration: "36min" },
+                { name: "休息", desc: "主动恢复", duration: "-" },
+                { name: "爬楼机", desc: "爬5min+快走1min × 6组", duration: "36min" },
+                { name: "力量训练", desc: "全身复合", duration: "50min" },
+                { name: "休息", desc: "补充睡眠", duration: "-" }
+            ],
+            // Week 3
+            [
+                { name: "爬楼机", desc: "爬3min+快走2min × 8组", duration: "40min" },
+                { name: "力量训练", desc: "上肢分化", duration: "40min" },
+                { name: "爬楼机", desc: "爬3min+快走2min × 8组", duration: "40min" },
+                { name: "休息", desc: "防止过度", duration: "-" },
+                { name: "爬楼机", desc: "爬4min+快走1min × 7组", duration: "35min" },
+                { name: "力量训练", desc: "下肢+核心", duration: "45min" },
+                { name: "休息", desc: "恢复", duration: "-" }
+            ],
+            // Week 4
+            [
+                { name: "爬楼机", desc: "爬3min+快走2min × 8组", duration: "40min" },
+                { name: "力量训练", desc: "上肢+有氧", duration: "45min" },
+                { name: "爬楼机", desc: "爬4min+快走1min × 8组", duration: "40min" },
+                { name: "休息", desc: "防止过度", duration: "-" },
+                { name: "爬楼机", desc: "爬3min+快走2min × 8组", duration: "40min" },
+                { name: "力量训练", desc: "下肢+硬拉", duration: "50min" },
+                { name: "休息", desc: "充分休息", duration: "-" }
+            ],
+            // Week 5 (HIIT)
+            [
+                { name: "HIIT爬楼", desc: "全力2min+慢走1min × 10组", duration: "30min" },
+                { name: "力量训练", desc: "上肢分化", duration: "40min" },
+                { name: "稳态爬楼", desc: "持续40min中高速", duration: "40min" },
+                { name: "休息", desc: "恢复", duration: "-" },
+                { name: "HIIT爬楼", desc: "全力2min+慢走1min × 12组", duration: "36min" },
+                { name: "力量训练", desc: "下肢+核心", duration: "45min" },
+                { name: "休息", desc: "观察变化", duration: "-" }
+            ],
+            // Week 6
+            [
+                { name: "稳态爬楼", desc: "45min中高等阻力", duration: "45min" },
+                { name: "力量训练", desc: "全身循环", duration: "40min" },
+                { name: "HIIT爬楼", desc: "2min+1min × 10组", duration: "30min" },
+                { name: "休息", desc: "休息日", duration: "-" },
+                { name: "稳态爬楼", desc: "40min中速", duration: "40min" },
+                { name: "力量训练", desc: "下肢专项", duration: "45min" },
+                { name: "休息", desc: "本周总结", duration: "-" }
+            ],
+            // Week 7
+            [
+                { name: "交替训练", desc: "高强度20min+中速20min", duration: "40min" },
+                { name: "力量训练", desc: "上肢恢复", duration: "35min" },
+                { name: "中等爬楼", desc: "40min稳态", duration: "40min" },
+                { name: "休息", desc: "恢复", duration: "-" },
+                { name: "HIIT爬楼", desc: "2min+1min × 8组", duration: "28min" },
+                { name: "力量训练", desc: "下肢", duration: "40min" },
+                { name: "休息", desc: "测量围度", duration: "-" }
+            ],
+            // Week 8
+            [
+                { name: "稳态爬楼", desc: "35min中速", duration: "35min" },
+                { name: "力量训练", desc: "全身维持", duration: "40min" },
+                { name: "交替训练", desc: "快慢交替30min", duration: "30min" },
+                { name: "休息", desc: "赛前休息", duration: "-" },
+                { name: "中等爬楼", desc: "30min激活", duration: "30min" },
+                { name: "综合训练", desc: "力量+爬楼20min", duration: "50min" },
+                { name: "最终验收", desc: "称重总结", duration: "-" }
+            ]
+        ];
+        
+        // Meal Plans
+        const mealPlans = [
+            { name: "早餐", cal: 450, protein: 25, carbs: 50, desc: "燕麦粥 + 鸡蛋2个 + 豆浆" },
+            { name: "午餐", cal: 550, protein: 35, carbs: 60, desc: "糙米饭100g + 烤鸡胸100g + 蔬菜" },
+            { name: "下午加餐", cal: 150, protein: 5, carbs: 25, desc: "苹果1个 + 坚果8颗" },
+            { name: "晚餐", cal: 400, protein: 20, carbs: 40, desc: "番茄炒蛋 + 糙米饭60g" },
+            { name: "训练后", cal: 100, protein: 20, carbs: 5, desc: "鸡蛋1个" }
+        ];
+        
+        // Init
+        function init() {
+            loadData();
+            renderWeekGrid();
+            renderTraining();
+            renderMeals();
+            renderWeightHistory();
+            updateStats();
+            updateTodayDate();
+            renderWeightInput();
+        }
+        
+        // Data Persistence
+        function loadData() {
+            const saved = localStorage.getItem('weightLossData');
+            if (saved) {
+                data = JSON.parse(saved);
+            }
+        }
+        
+        function saveData() {
+            localStorage.setItem('weightLossData', JSON.stringify(data));
+            updateStats();
+        }
+        
+        // Tab Switch
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
+            document.querySelectorAll('.tab-item').forEach(el => el.classList.remove('active'));
+            document.getElementById('tab-' + tab).style.display = 'block';
+            event.currentTarget.classList.add('active');
+        }
+        
+        // Week Grid
+        function renderWeekGrid() {
+            const grid = document.getElementById('weekGrid');
+            grid.innerHTML = '';
+            let done = 0;
+            const today = new Date();
+            const todayDateStr = today.toISOString().split('T')[0];
+            const startDate = new Date(data.startDate);
+            const diffDays = Math.floor((today - startDate) / (1000 * 60 * 60 * 24));
+            data.currentWeek = Math.floor(diffDays / 7);
+            data.todayIndex = diffDays % 7;
+            
+            for (let i = 0; i < 7; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'day-cell';
+                cell.textContent = ['一', '二', '三', '四', '五', '六', '日'][i];
+                
+                if (data.currentWeek >= 0 && data.currentWeek < 8) {
+                    const weekKey = `week${data.currentWeek}`;
+                    if (!data.trainCheckins[weekKey]) data.trainCheckins[weekKey] = {};
+                    if (data.trainCheckins[weekKey][i]) {
+                        cell.classList.add('done');
+                        done++;
+                    }
+                    if (i === data.todayIndex && data.currentWeek >= 0) {
+                        cell.classList.add('today');
+                    }
+                }
+                grid.appendChild(cell);
+            }
+            
+            document.getElementById('weekProgress').textContent = `${done}/7`;
+            document.getElementById('weekTitle').textContent = `第${data.currentWeek + 1}周`;
+        }
+        
+        function changeWeek(delta) {
+            data.currentWeek += delta;
+            if (data.currentWeek < 0) data.currentWeek = 0;
+            if (data.currentWeek > 7) data.currentWeek = 7;
+            renderWeekGrid();
+            renderTraining();
+        }
+        
+        function updateTodayDate() {
+            const today = new Date();
+            const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+            document.getElementById('todayDate').textContent = weekdays[today.getDay()];
+        }
+        
+        // Training
+        function renderTraining() {
+            const list = document.getElementById('trainingList');
+            list.innerHTML = '';
+            
+            if (data.currentWeek < 0 || data.currentWeek >= trainingPlans.length) {
+                list.innerHTML = '<div style="text-align:center;color:#999;padding:20px;">计划已完成！🎉</div>';
+                return;
+            }
+            
+            const weekPlan = trainingPlans[data.currentWeek];
+            const weekKey = `week${data.currentWeek}`;
+            if (!data.trainCheckins[weekKey]) data.trainCheckins[weekKey] = {};
+            
+            weekPlan.forEach((day, index) => {
+                const item = document.createElement('div');
+                item.className = 'training-item';
+                const isChecked = data.trainCheckins[weekKey][index];
+                item.innerHTML = `
+                    <div class="training-day">${index + 1}</div>
+                    <div class="training-content">
+                        <div class="training-name">${day.name}</div>
+                        <div class="training-desc">${day.desc} · ${day.duration}</div>
+                    </div>
+                    <div class="training-check ${isChecked ? 'checked' : ''}" onclick="toggleTrain(${index})"></div>
+                `;
+                list.appendChild(item);
+            });
+        }
+        
+        function toggleTrain(dayIndex) {
+            const weekKey = `week${data.currentWeek}`;
+            if (!data.trainCheckins[weekKey]) data.trainCheckins[weekKey] = {};
+            data.trainCheckins[weekKey][dayIndex] = !data.trainCheckins[weekKey][dayIndex];
+            saveData();
+            renderWeekGrid();
+            renderTraining();
+        }
+        
+        // Meals
+        function renderMeals() {
+            const list = document.getElementById('mealList');
+            list.innerHTML = '';
+            
+            const today = new Date().toISOString().split('T')[0];
+            if (!data.mealCheckins[today]) data.mealCheckins[today] = [false, false, false, false, false];
+            
+            let todayCal = 0, todayProtein = 0, todayCarbs = 0, mealsDone = 0;
+            
+            mealPlans.forEach((meal, index) => {
+                const isChecked = data.mealCheckins[today][index];
+                if (isChecked) {
+                    todayCal += meal.cal;
+                    todayProtein += meal.protein;
+                    todayCarbs += meal.carbs;
+                    mealsDone++;
+                }
+                
+                const item = document.createElement('div');
+                item.className = 'meal-item';
+                item.innerHTML = `
+                    <div class="meal-icon ${['breakfast', 'lunch', 'snack', 'dinner', 'post'][index]}">${['🌅', '🌞', '🍪', '🌙', '💪'][index]}</div>
+                    <div class="meal-info">
+                        <div class="meal-name">${meal.name}</div>
+                        <div class="meal-cal">${meal.desc} · ${meal.cal}kcal</div>
+                    </div>
+                    <div class="checkbox ${isChecked ? 'checked' : ''}" onclick="toggleMeal(${index})"></div>
+                `;
+                list.appendChild(item);
+            });
+            
+            document.getElementById('todayCalories').textContent = `${todayCal}/1800`;
+            document.getElementById('proteinIntake').textContent = todayProtein;
+            document.getElementById('carbsIntake').textContent = todayCarbs;
+            document.getElementById('mealsDone').textContent = `${mealsDone}/5`;
+            
+            const calPercent = Math.min(100, (todayCal / 1800) * 100);
+            document.getElementById('caloriesProgress').style.width = calPercent + '%';
+        }
+        
+        function toggleMeal(index) {
+            const today = new Date().toISOString().split('T')[0];
+            if (!data.mealCheckins[today]) data.mealCheckins[today] = [false, false, false, false, false];
+            data.mealCheckins[today][index] = !data.mealCheckins[today][index];
+            saveData();
+            renderMeals();
+        }
+        
+        // Weight
+        function renderWeightInput() {
+            const today = new Date().toISOString().split('T')[0];
+            const todayWeight = data.weightHistory.find(w => w.date === today);
+            if (todayWeight) {
+                document.getElementById('weightInput').value = todayWeight.weight;
+            } else {
+                document.getElementById('weightInput').value = '';
+            }
+        }
+        
+        function saveWeight() {
+            const weight = parseFloat(document.getElementById('weightInput').value);
+            if (!weight || weight < 40 || weight > 150) {
+                showToast('请输入有效体重');
+                return;
+            }
+            
+            const today = new Date().toISOString().split('T')[0];
+            const existing = data.weightHistory.findIndex(w => w.date === today);
+            if (existing >= 0) {
+                data.weightHistory[existing].weight = weight;
+            } else {
+                data.weightHistory.push({ date: today, weight: weight });
+            }
+            
+            // Sort by date
+            data.weightHistory.sort((a, b) => new Date(a.date) - new Date(b.date));
+            
+            saveData();
+            renderWeightHistory();
+            updateHeaderStats();
+            showToast('体重已保存');
+        }
+        
+        function renderWeightHistory() {
+            const list = document.getElementById('weightHistory');
+            list.innerHTML = '';
+            
+            const recent = data.weightHistory.slice(-7).reverse();
+            recent.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'history-item';
+                div.innerHTML = `
+                    <span class="history-date">${item.date}</span>
+                    <span class="history-weight">${item.weight} kg</span>
+                `;
+                list.appendChild(div);
+            });
+        }
+        
+        // Stats
+        function updateStats() {
+            updateHeaderStats();
+            
+            // Total train days
+            let totalTrain = 0;
+            Object.values(data.trainCheckins).forEach(week => {
+                totalTrain += Object.values(week).filter(v => v).length;
+            });
+            document.getElementById('totalTrainDays').textContent = totalTrain;
+            
+            // Total meals done
+            let totalMeals = 0;
+            Object.values(data.mealCheckins).forEach(day => {
+                totalMeals += day.filter(v => v).length;
+            });
+            document.getElementById('totalMealsDone').textContent = totalMeals;
+            
+            // Average weight
+            if (data.weightHistory.length > 0) {
+                const avg = data.weightHistory.reduce((sum, w) => sum + w.weight, 0) / data.weightHistory.length;
+                document.getElementById('avgWeight').textContent = avg.toFixed(1);
+            }
+            
+            // Week rates
+            const weekKey = `week${data.currentWeek}`;
+            if (data.trainCheckins[weekKey]) {
+                const trainDone = Object.values(data.trainCheckins[weekKey]).filter(v => v).length;
+                const trainRate = Math.round((trainDone / 7) * 100);
+                document.getElementById('weekTrainRate').textContent = trainRate + '%';
+            }
+            
+            // Calculate current week meal rate
+            const today = new Date().toISOString().split('T')[0];
+            const todayMeals = data.mealCheckins[today] || [false, false, false, false, false];
+            const mealDone = todayMeals.filter(v => v).length;
+            document.getElementById('weekMealRate').textContent = Math.round((mealDone / 5) * 100) + '%';
+        }
+        
+        function updateHeaderStats() {
+            const today = new Date().toISOString().split('T')[0];
+            const todayWeight = data.weightHistory.find(w => w.date === today);
+            const currentWeight = todayWeight ? todayWeight.weight : data.startWeight;
+            
+            document.getElementById('currentWeight').textContent = currentWeight.toFixed(1);
+            document.getElementById('targetWeight').textContent = data.targetWeight.toFixed(1);
+            
+            const lost = data.startWeight - currentWeight;
+            const totalLoss = data.startWeight - data.targetWeight;
+            const progress = Math.min(100, Math.round((lost / totalLoss) * 100));
+            document.getElementById('progressPercent').textContent = progress + '%';
+            
+            // Days left (84 days = 12 weeks for 20斤)
+            const startDate = new Date(data.startDate);
+            const now = new Date();
+            const elapsed = Math.floor((now - startDate) / (1000 * 60 * 60 * 24));
+            const daysLeft = Math.max(0, 84 - elapsed);
+            document.getElementById('daysLeft').textContent = daysLeft;
+        }
+        
+        // Toast
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2000);
+        }
+        
+        // Initialize
+        init();
+    </script>
+</body>
+</html>
